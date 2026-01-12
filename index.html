@@ -5,118 +5,171 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Happiness Formula Calculator</title>
     <style>
+        :root {
+            --bg-main: #000000;
+            --bg-container: #121212;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --accent-cyan: #00ffff;
+            --var-bg: #003300;
+            --var-border: #00ff00;
+            --fric-bg: #330000;
+            --fric-border: #ff0000;
+            --input-bg: #2a2a2a;
+            --input-border: #555555;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
-            background-color: #f4f4f9;
-            color: #333;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
         }
-        h1, h2 { text-align: center; }
+        h1, h2 { text-align: center; letter-spacing: 1px;}
+        h1 { text-transform: uppercase; color: var(--accent-cyan); }
+
         .container {
-            background: white;
+            background: var(--bg-container);
             padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 2px solid #333;
+            border-radius: 0px; /* Sharper corners for high contrast feel */
+        }
+        .subtitle {
+            text-align:center; font-size: 0.9em; color: var(--text-secondary);
         }
         .section {
             margin-bottom: 2rem;
-            padding: 1rem;
-            border-radius: 8px;
+            padding: 1.5rem;
+            border-radius: 4px;
         }
-        .variables { background-color: #e8f5e9; border: 1px solid #c8e6c9; }
-        .frictions { background-color: #ffebee; border: 1px solid #ffcdd2; }
+        /* High Contrast Variable Section (Green) */
+        .variables {
+            background-color: var(--var-bg);
+            border: 3px solid var(--var-border);
+        }
+        .variables h2 { color: var(--var-border); margin-top: 0;}
+
+        /* High Contrast Friction Section (Red) */
+        .frictions {
+            background-color: var(--fric-bg);
+            border: 3px solid var(--fric-border);
+        }
+        .frictions h2 { color: var(--fric-border); margin-top: 0;}
         
         .input-row {
             display: flex;
             gap: 10px;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
         }
-        input[type="text"] { flex: 2; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
-        input[type="number"] { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        input[type="text"], input[type="number"] {
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--input-border);
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        input[type="text"] { flex: 2; }
+        input[type="number"] { flex: 1; }
+        input:focus { outline: none; border-color: var(--accent-cyan); }
         
         button {
             cursor: pointer;
-            padding: 8px 16px;
+            padding: 10px 20px;
             border: none;
             border-radius: 4px;
             font-weight: bold;
+            font-family: inherit;
+            transition: all 0.2s;
         }
-        .btn-add { background-color: #fff; border: 1px solid #ccc; margin-top: 10px; }
-        .btn-remove { background-color: #ff5252; color: white; }
+        .btn-add {
+            background-color: transparent;
+            border: 2px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            display: block;
+            margin: 20px auto 0 auto;
+        }
+        .btn-add:hover { background-color: var(--accent-cyan); color: black; }
+        
+        .btn-remove {
+            background-color: var(--fric-border);
+            color: white;
+            font-weight: 900;
+            border: 2px solid white;
+        }
+        .btn-remove:hover { background-color: #cc0000; }
+
         .calculate-btn {
             display: block;
             width: 100%;
-            padding: 15px;
-            background-color: #333;
-            color: white;
-            font-size: 1.2rem;
-            margin-top: 20px;
+            padding: 20px;
+            background-color: var(--accent-cyan);
+            color: black;
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-top: 30px;
+            border: 3px solid white;
+            letter-spacing: 2px;
         }
+        .calculate-btn:hover { background-color: white; color: black; border-color: var(--accent-cyan);}
         
         #result-area {
             text-align: center;
-            margin-top: 30px;
+            margin-top: 40px;
             display: none;
-            padding: 20px;
-            background: #333;
+            padding: 30px;
+            background: #222; /* Default dark before result */
             color: white;
-            border-radius: 8px;
+            border: 4px solid white;
         }
-        .score { font-size: 3rem; font-weight: bold; margin: 10px 0; }
-        .interpretation { font-style: italic; color: #ccc; }
+        .score { font-size: 4rem; font-weight: 900; margin: 20px 0; }
+        .interpretation { font-size: 1.2rem; font-style: italic; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h1>The Happiness Formula</h1>
-    <p style="text-align:center;">H = &Sigma;V - &Sigma;F</p>
-    <p style="text-align:center; font-size: 0.9em; color: #666;">Rate items from 0 to 100.</p>
+    <p style="text-align:center; font-size: 1.5rem; font-weight:bold;">H = &Sigma;V - &Sigma;F</p>
+    <p class="subtitle">Rate items from 0 to 100.</p>
 
     <div class="section variables" id="variables-section">
-        <h2>Variables (Happiness Drivers)</h2>
+        <h2>+ Variables (Happiness Drivers)</h2>
         <div id="variables-list">
             <div class="input-row">
                 <input type="text" placeholder="e.g., Family time" class="v-name">
                 <input type="number" placeholder="Score (0-100)" class="v-score" min="0" max="100">
             </div>
             <div class="input-row">
-                <input type="text" placeholder="e.g., Creative work" class="v-name">
-                <input type="number" placeholder="Score (0-100)" class="v-score" min="0" max="100">
-            </div>
-            <div class="input-row">
-                <input type="text" placeholder="e.g., Morning coffee" class="v-name">
+                <input type="text" placeholder="e.g., Building things" class="v-name">
                 <input type="number" placeholder="Score (0-100)" class="v-score" min="0" max="100">
             </div>
         </div>
-        <button class="btn-add" onclick="addRow('variables-list')">+ Add Variable</button>
+        <button class="btn-add" onclick="addRow('variables-list')">+ ADD VARIABLE</button>
     </div>
 
     <div class="section frictions" id="frictions-section">
-        <h2>Frictions (Pain Points)</h2>
+        <h2>- Frictions (Pain Points)</h2>
         <div id="frictions-list">
             <div class="input-row">
                 <input type="text" placeholder="e.g., Commute" class="f-name">
                 <input type="number" placeholder="Score (0-100)" class="f-score" min="0" max="100">
             </div>
             <div class="input-row">
-                <input type="text" placeholder="e.g., Anxiety" class="f-name">
-                <input type="number" placeholder="Score (0-100)" class="f-score" min="0" max="100">
-            </div>
-            <div class="input-row">
-                <input type="text" placeholder="e.g., Debt" class="f-name">
+                <input type="text" placeholder="e.g., Debt anxiety" class="f-name">
                 <input type="number" placeholder="Score (0-100)" class="f-score" min="0" max="100">
             </div>
         </div>
-        <button class="btn-add" onclick="addRow('frictions-list')">+ Add Friction</button>
+        <button class="btn-add" onclick="addRow('frictions-list')">+ ADD FRICTION</button>
     </div>
 
-    <button class="calculate-btn" onclick="calculateHappiness()">Calculate H</button>
+    <button class="calculate-btn" onclick="calculateHappiness()">CALCULATE H-SCORE</button>
 
     <div id="result-area">
-        <div>Your H Score:</div>
+        <div style="text-transform: uppercase; letter-spacing: 1px;">Your H-Score:</div>
         <div class="score" id="final-score">0</div>
         <div class="interpretation" id="interpretation-text"></div>
     </div>
@@ -128,7 +181,6 @@
         const div = document.createElement('div');
         div.className = 'input-row';
         
-        // Check if we are adding a variable or friction to name inputs correctly for screen readers/context
         const type = containerId === 'variables-list' ? 'v' : 'f';
         const placeholder = type === 'v' ? 'New Variable' : 'New Friction';
         
@@ -141,24 +193,20 @@
     }
 
     function calculateHappiness() {
-        // Calculate Variables Sum
         let vSum = 0;
         document.querySelectorAll('.v-score').forEach(input => {
             let val = parseFloat(input.value);
             if (!isNaN(val)) vSum += val;
         });
 
-        // Calculate Frictions Sum
         let fSum = 0;
         document.querySelectorAll('.f-score').forEach(input => {
             let val = parseFloat(input.value);
             if (!isNaN(val)) fSum += val;
         });
 
-        // Formula: H = V - F
         let h = vSum - fSum;
 
-        // Display Result
         const resultArea = document.getElementById('result-area');
         const scoreDisplay = document.getElementById('final-score');
         const interpDisplay = document.getElementById('interpretation-text');
@@ -166,15 +214,19 @@
         resultArea.style.display = 'block';
         scoreDisplay.innerText = h;
 
+        // Updated JS to use high-contrast neon colors for results
         if (h > 0) {
-            resultArea.style.backgroundColor = '#2e7d32'; // Green
-            interpDisplay.innerText = "Positive H. You have more drivers of happiness than friction.";
+            resultArea.style.backgroundColor = '#004d00'; // Darker green background
+            resultArea.style.borderColor = '#00ff00'; // Neon green border
+            interpDisplay.innerText = "POSITIVE H. Your drivers outweigh your friction.";
         } else if (h < 0) {
-            resultArea.style.backgroundColor = '#c62828'; // Red
-            interpDisplay.innerText = "Negative H. Focus on minimizing your top frictions.";
+            resultArea.style.backgroundColor = '#4d0000'; // Darker red background
+            resultArea.style.borderColor = '#ff0000'; // Neon red border
+            interpDisplay.innerText = "NEGATIVE H. Focus on minimizing your top frictions.";
         } else {
-            resultArea.style.backgroundColor = '#333'; // Neutral
-            interpDisplay.innerText = "Neutral. Perfectly balanced, but perhaps stagnant.";
+            resultArea.style.backgroundColor = '#222'; 
+            resultArea.style.borderColor = '#ffffff'; 
+            interpDisplay.innerText = "NEUTRAL. Perfectly balanced.";
         }
     }
 </script>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Happiness Formula Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        h1, h2 { text-align: center; }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .section {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .variables { background-color: #e8f5e9; border: 1px solid #c8e6c9; }
+        .frictions { background-color: #ffebee; border: 1px solid #ffcdd2; }
+        
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        input[type="text"] { flex: 2; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        input[type="number"] { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        button {
+            cursor: pointer;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .btn-add { background-color: #fff; border: 1px solid #ccc; margin-top: 10px; }
+        .btn-remove { background-color: #ff5252; color: white; }
+        .calculate-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #333;
+            color: white;
+            font-size: 1.2rem;
+            margin-top: 20px;
+        }
+        
+        #result-area {
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+            padding: 20px;
+            background: #333;
+            color: white;
+            border-radius: 8px;
+        }
+        .score { font-size: 3rem; font-weight: bold; margin: 10px 0; }
+        .interpretation { font-style: italic; color: #ccc; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>The Happiness Formula</h1>
+    <p style="text-align:center;">H = &Sigma;V - &Sigma;F</p>
+    <p style="text-align:center; font-size: 0.9em; color: #666;">Rate items from 0 to 100.</p>
+
+    <div class="section variables" id="variables-section">
+        <h2>Variables (Happiness Drivers)</h2>
+        <div id="variables-list">
+            <div class="input-row">
+                <input type="text" placeholder="e.g., Family time" class="v-name">
+                <input type="number" placeholder="Score (0-100)" class="v-score" min="0" max="100">
+            </div>
+            <div class="input-row">
+                <input type="text" placeholder="e.g., Creative work" class="v-name">
+                <input type="number" placeholder="Score (0-100)" class="v-score" min="0" max="100">
+            </div>
+            <div class="input-row">
+                <input type="text" placeholder="e.g., Morning coffee" class="v-name">
+                <input type="number" placeholder="Score (0-100)" class="v-score" min="0" max="100">
+            </div>
+        </div>
+        <button class="btn-add" onclick="addRow('variables-list')">+ Add Variable</button>
+    </div>
+
+    <div class="section frictions" id="frictions-section">
+        <h2>Frictions (Pain Points)</h2>
+        <div id="frictions-list">
+            <div class="input-row">
+                <input type="text" placeholder="e.g., Commute" class="f-name">
+                <input type="number" placeholder="Score (0-100)" class="f-score" min="0" max="100">
+            </div>
+            <div class="input-row">
+                <input type="text" placeholder="e.g., Anxiety" class="f-name">
+                <input type="number" placeholder="Score (0-100)" class="f-score" min="0" max="100">
+            </div>
+            <div class="input-row">
+                <input type="text" placeholder="e.g., Debt" class="f-name">
+                <input type="number" placeholder="Score (0-100)" class="f-score" min="0" max="100">
+            </div>
+        </div>
+        <button class="btn-add" onclick="addRow('frictions-list')">+ Add Friction</button>
+    </div>
+
+    <button class="calculate-btn" onclick="calculateHappiness()">Calculate H</button>
+
+    <div id="result-area">
+        <div>Your H Score:</div>
+        <div class="score" id="final-score">0</div>
+        <div class="interpretation" id="interpretation-text"></div>
+    </div>
+</div>
+
+<script>
+    function addRow(containerId) {
+        const container = document.getElementById(containerId);
+        const div = document.createElement('div');
+        div.className = 'input-row';
+        
+        // Check if we are adding a variable or friction to name inputs correctly for screen readers/context
+        const type = containerId === 'variables-list' ? 'v' : 'f';
+        const placeholder = type === 'v' ? 'New Variable' : 'New Friction';
+        
+        div.innerHTML = `
+            <input type="text" placeholder="${placeholder}" class="${type}-name">
+            <input type="number" placeholder="0-100" class="${type}-score" min="0" max="100">
+            <button class="btn-remove" onclick="this.parentElement.remove()">X</button>
+        `;
+        container.appendChild(div);
+    }
+
+    function calculateHappiness() {
+        // Calculate Variables Sum
+        let vSum = 0;
+        document.querySelectorAll('.v-score').forEach(input => {
+            let val = parseFloat(input.value);
+            if (!isNaN(val)) vSum += val;
+        });
+
+        // Calculate Frictions Sum
+        let fSum = 0;
+        document.querySelectorAll('.f-score').forEach(input => {
+            let val = parseFloat(input.value);
+            if (!isNaN(val)) fSum += val;
+        });
+
+        // Formula: H = V - F
+        let h = vSum - fSum;
+
+        // Display Result
+        const resultArea = document.getElementById('result-area');
+        const scoreDisplay = document.getElementById('final-score');
+        const interpDisplay = document.getElementById('interpretation-text');
+
+        resultArea.style.display = 'block';
+        scoreDisplay.innerText = h;
+
+        if (h > 0) {
+            resultArea.style.backgroundColor = '#2e7d32'; // Green
+            interpDisplay.innerText = "Positive H. You have more drivers of happiness than friction.";
+        } else if (h < 0) {
+            resultArea.style.backgroundColor = '#c62828'; // Red
+            interpDisplay.innerText = "Negative H. Focus on minimizing your top frictions.";
+        } else {
+            resultArea.style.backgroundColor = '#333'; // Neutral
+            interpDisplay.innerText = "Neutral. Perfectly balanced, but perhaps stagnant.";
+        }
+    }
+</script>
+
+</body>
+</html>
